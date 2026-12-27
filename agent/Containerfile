@@ -1,0 +1,43 @@
+# Build the Go agent.
+FROM docker.io/library/golang:1.26-alpine AS builder
+
+RUN apk add --no-cache git ca-certificates
+
+WORKDIR /build
+
+COPY . .
+
+WORKDIR /build/agent
+
+RUN go mod download
+
+RUN CGO_ENABLED=0 GOOS=linux go build \
+    -trimpath \
+    -ldflags="-s -w" \
+    -o /build/bin/stack_observer_agent .
+
+
+# Runtime image.
+FROM docker.io/library/alpine:3.23
+
+RUN apk add --no-cache ca-certificates tzdata
+
+# Create a non-root application user.
+RUN addgroup -S -g 10001 stackobserver && \
+    adduser -S -u 10001 -G stackobserver stackobserver
+
+# Create application directories.
+RUN mkdir -p /etc/stackobserver-agent /var/lib/stackobserver-agent && \
+    chown -R stackobserver:stackobserver /var/lib/stackobserver-agent
+
+COPY --from=builder \
+    /build/bin/stack_observer_agent \
+    /usr/local/bin/stack_observer_agent
+
+WORKDIR /var/lib/stackobserver-agent
+
+USER stackobserver
+
+ENTRYPOINT ["/usr/local/bin/stack_observer_agent"]
+
+CMD ["start", "--config", "/etc/stackobserver-agent/config.yaml"]

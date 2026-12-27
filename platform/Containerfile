@@ -1,0 +1,64 @@
+# Build the React frontend.
+FROM docker.io/library/node:24-bookworm-slim AS frontend-builder
+
+WORKDIR /build/platform/frontend
+
+COPY platform/frontend/package*.json ./
+
+RUN npm ci
+
+COPY platform/frontend/ ./
+
+RUN npm run build
+
+
+# Build the Go platform.
+FROM docker.io/library/golang:1.26-alpine AS builder
+
+RUN apk add --no-cache git ca-certificates
+
+WORKDIR /build
+
+COPY . .
+
+WORKDIR /build/platform
+
+RUN go mod download
+
+# Copy the compiled React frontend for embedding.
+COPY --from=frontend-builder \
+    /build/platform/internal/frontend/dist \
+    ./internal/frontend/dist
+
+RUN CGO_ENABLED=0 GOOS=linux go build \
+    -trimpath \
+    -ldflags="-s -w" \
+    -o /build/bin/stack_observer .
+
+
+# Runtime image.
+FROM docker.io/library/alpine:3.23
+
+RUN apk add --no-cache ca-certificates tzdata
+
+# Create a non-root application user.
+RUN addgroup -S -g 10001 stackobserver && \
+    adduser -S -u 10001 -G stackobserver stackobserver
+
+# Create application directories.
+RUN mkdir -p /etc/stackobserver /var/lib/stackobserver && \
+    chown -R stackobserver:stackobserver /var/lib/stackobserver
+
+COPY --from=builder \
+    /build/bin/stack_observer \
+    /usr/local/bin/stack_observer
+
+WORKDIR /var/lib/stackobserver
+
+USER stackobserver
+
+EXPOSE 8080 8081
+
+ENTRYPOINT ["/usr/local/bin/stack_observer"]
+
+CMD ["start", "--config", "/etc/stackobserver/config.yaml"]

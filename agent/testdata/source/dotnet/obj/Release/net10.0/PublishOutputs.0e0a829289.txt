@@ -1,0 +1,8 @@
+/home/iztuk/Documents/stack-observer/agent/testdata/source/dotnet/bin/Release/net10.0/publish/TestServer
+/home/iztuk/Documents/stack-observer/agent/testdata/source/dotnet/bin/Release/net10.0/publish/TestServer.dll
+/home/iztuk/Documents/stack-observer/agent/testdata/source/dotnet/bin/Release/net10.0/publish/TestServer.deps.json
+/home/iztuk/Documents/stack-observer/agent/testdata/source/dotnet/bin/Release/net10.0/publish/TestServer.runtimeconfig.json
+/home/iztuk/Documents/stack-observer/agent/testdata/source/dotnet/bin/Release/net10.0/publish/TestServer.pdb
+/home/iztuk/Documents/stack-observer/agent/testdata/source/dotnet/bin/Release/net10.0/publish/Dapper.dll
+/home/iztuk/Documents/stack-observer/agent/testdata/source/dotnet/bin/Release/net10.0/publish/Newtonsoft.Json.dll
+/home/iztuk/Documents/stack-observer/agent/testdata/source/dotnet/bin/Release/net10.0/publish/Npgsql.dll

@@ -1,0 +1,22 @@
+.PHONY: all java dotnet clean
+
+all: java dotnet
+
+java:
+	mkdir -p applications/java
+	mvn -f source/java/pom.xml clean package
+	cp source/java/target/java-server.jar applications/java/java-server.jar
+
+dotnet:
+	dotnet publish source/dotnet/TestServer.csproj \
+		--configuration Release \
+		--no-self-contained
+	mkdir -p applications/dotnet
+	cp -a source/dotnet/bin/Release/net10.0/publish/. applications/dotnet/
+
+clean:
+	rm -rf applications/java
+	rm -rf applications/dotnet
+	rm -rf source/java/target
+	rm -rf source/dotnet/bin
+	rm -rf source/dotnet/obj

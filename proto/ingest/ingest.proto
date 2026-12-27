@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package ingest;
+
+option go_package = "stack-observer-proto/ingest";
+
+import "google/protobuf/timestamp.proto";
+
+service IngestService {
+  rpc SendSBOM(SBOMRequest) returns (SBOMResponse);
+  rpc SendHeartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+}
+
+message SBOMRequest {
+  string agent_id = 1;
+  string agent_token = 2;
+  string sbom_id = 3;
+  string scan_id = 4;
+  string scan_target = 5;
+  google.protobuf.Timestamp scanned_at = 6;
+  bytes sbom = 7;
+}
+
+message SBOMResponse {
+  string sbom_id = 1;
+}
+
+message HeartbeatRequest {
+  string agent_id = 1;
+  string mode = 2;
+  string version = 3;
+  string token = 4;
+}
+
+message HeartbeatResponse {
+  string agent_id = 1;
+}
